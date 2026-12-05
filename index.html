@@ -455,7 +455,16 @@
         <div id="creator-credit" class="creator-credit" title="App Creator">Created by <span>N. Joshva</span></div>
       </div>
     </header>
-
+          <div id="install-guide-box" style="margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="font-weight:700;font-size:0.95rem;">📲 ఈ యాప్‌ని ఫోన్‌లో సేవ్ చేసుకోండి</div>
+        <button id="pwa-install-btn" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;">యాప్ ఇన్‌స్టాల్ చేయండి</button>
+      </div>
+      <div id="pwa-install-tip" style="margin-top:8px;font-size:0.84rem;color:var(--muted);line-height:1.45;">
+        Android: <b>యాప్ ఇన్‌స్టాల్ చేయండి</b> నొక్కండి (లేదా ⋮ → <b>Install app</b>). iPhone: <b>Share (↑)</b> నొక్కి <b>Add to Home Screen</b> నొక్కండి.
+      </div>
+          </div>
+    
     <div id="rules-panel" class="rules-panel">
       <div class="rules-top">
         <strong>📌 App Rules & Guidelines</strong>
@@ -965,6 +974,54 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+  </script>
+  <script>
+  (function () {
+    const installBox = document.getElementById("install-guide-box");
+    const installBtn = document.getElementById("pwa-install-btn");
+    const installTip = document.getElementById("pwa-install-tip");
+    if (!installBox || !installBtn || !installTip) return;
+
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (isStandalone) {
+      installBox.style.display = "none";
+      return;
+    }
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installTip.innerHTML =
+        "<b>యాప్ ఇన్‌స్టాల్ చేయండి</b> బటన్ నొక్కితే నేరుగా హోమ్ స్క్రీన్‌లో యాప్ సేవ్ అవుతుంది.";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isIOS) {
+        installTip.innerHTML =
+          "iPhone లో: కింద ఉన్న <b>Share (↑)</b> నొక్కి, కిందికి స్క్రోల్ చేసి <b>Add to Home Screen</b> → <b>Add</b> నొక్కండి.";
+      } else {
+        installTip.innerHTML =
+          "బ్రౌజర్ మెనూ (<b>⋮</b>) నొక్కి <b>Install app</b> లేదా <b>Add to Home screen</b> ఎంచుకోండి.";
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBox.style.display = "none";
+    });
+  })();
   </script>
 </body>
 </html>
