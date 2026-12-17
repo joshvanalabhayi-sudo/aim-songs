@@ -991,13 +991,14 @@
       return;
     }
 
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     let deferredPrompt = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
       installTip.innerHTML =
-        "<b>యాప్ ఇన్‌స్టాల్ చేయండి</b> బటన్ నొక్కితే నేరుగా హోమ్ స్క్రీన్‌లో యాప్ సేవ్ అవుతుంది.";
+        "<b>Install</b> నొక్కండి లేదా బ్రౌజర్ మెనూ నుండి యాప్ ఇన్‌స్టాల్ చేయండి.";
     });
 
     installBtn.addEventListener("click", async () => {
@@ -1008,13 +1009,12 @@
         return;
       }
 
-      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (isIOS) {
         installTip.innerHTML =
           "iPhone లో: కింద ఉన్న <b>Share (↑)</b> నొక్కి, కిందికి స్క్రోల్ చేసి <b>Add to Home Screen</b> → <b>Add</b> నొక్కండి.";
       } else {
         installTip.innerHTML =
-          "బ్రౌజర్ మెనూ (<b>⋮</b>) నొక్కి <b>Install app</b> లేదా <b>Add to Home screen</b> ఎంచుకోండి.";
+          "బ్రౌజర్ మెనూ (⋮) నొక్కి <b>Install app</b> లేదా <b>Add to Home screen</b> ఎంచుకోండి.";
       }
     });
 
@@ -1023,5 +1023,3 @@
     });
   })();
   </script>
-</body>
-</html>
